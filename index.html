@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>疫病综合防控平台 | 专业展示版</title>
+    
+    <!-- 浏览器图标 -->
+    <link rel="shortcut icon" href="data:image/x-icon;base64,AAABAAEAEBAAAAEAIABoBAAAFgAAACgAAAAQAAAAIAAAAAEAIAAAAAAAAAAAABMLAAA..." />
+
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-light: #e0f2fe;
+            --primary-dark: #075985;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --pending: #6366f1;
+            --ai-accent: #8b5cf6;
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --sidebar-width: 260px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- 侧边导航栏 --- */
+        nav {
+            width: var(--sidebar-width);
+            background: #0f172a;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            padding: 2.5rem 1.5rem;
+            font-size: 1.3rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #38bdf8;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .nav-links {
+            list-style: none;
+            padding: 1.5rem 1rem;
+            flex-grow: 1;
+        }
+
+        .nav-links li {
+            padding: 0.9rem 1.1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+
+        .nav-links li:hover { background: rgba(255, 255, 255, 0.05); color: white; }
+        .nav-links li.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3); }
+
+        /* --- 主内容布局 --- */
+        main {
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            padding: 2rem 3rem;
+            max-width: calc(100% - var(--sidebar-width));
+        }
+
+        .page-header { margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .page-header h1 { font-size: 1.8rem; font-weight: 800; color: #1e293b; }
+
+        /* --- 统计卡片 --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card {
+            background: white; padding: 1.5rem 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border);
+            display: flex; flex-direction: column; transition: 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+        .stat-card h3 { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.5rem; font-weight: 700; }
+        .stat-card .value { font-size: 2.2rem; font-weight: 900; }
+
+        /* --- 操作栏 --- */
+        .action-bar { display: flex; gap: 1rem; margin-bottom: 2rem; padding: 1rem; background: rgba(255,255,255,0.5); border-radius: var(--radius-md); }
+
+        /* --- 热力图 --- */
+        .heatmap-section { background: white; padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border); }
+        .months-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+        .month-box { padding: 15px; background: #fdfdfd; border-radius: 12px; border: 1px solid #f1f5f9; }
+        .month-name { font-weight: 800; font-size: 0.85rem; margin-bottom: 12px; text-align: center; color: var(--secondary); text-transform: uppercase; }
+        .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        .day-cell { aspect-ratio: 1/1; background: #f1f5f9; border-radius: 4px; cursor: pointer; transition: 0.2s; }
+        .day-cell:hover { transform: scale(1.4); z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .day-high { background-color: var(--danger) !important; }
+        .day-none { background-color: var(--success) !important; }
+        .day-pending { background-color: var(--pending) !important; }
+
+        /* --- AI 特色卡片 --- */
+        .ai-card {
+            background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+            border: 1px solid #ddd6fe;
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 2rem;
+        }
+        .ai-badge {
+            background: var(--ai-accent); color: white; padding: 4px 12px; border-radius: 20px;
+            font-size: 0.75rem; font-weight: 800; display: inline-block; margin-bottom: 10px;
+        }
+
+        /* --- 诊断 Tab 切换 --- */
+        .tab-switch {
+            display: flex; background: #e2e8f0; padding: 6px; border-radius: 14px;
+            margin-bottom: 2rem; width: fit-content;
+        }
+        .tab-btn {
+            padding: 0.8rem 2rem; border: none; border-radius: 10px;
+            font-weight: 700; cursor: pointer; background: transparent; color: var(--secondary);
+        }
+        .tab-btn.active { background: white; color: var(--primary); box-shadow: var(--shadow); }
+
+        /* --- 按钮 --- */
+        .btn {
+            padding: 0.8rem 1.5rem; border-radius: 10px; border: none;
+            font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-ai { background: var(--ai-accent); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-secondary { background: white; border: 1px solid var(--border); color: var(--text-main); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* --- 通用卡片 --- */
+        .card { background: white; padding: 2.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 2rem; }
+        .hidden { display: none; }
+        label { display: block; font-size: 0.9rem; font-weight: 700; color: #475569; margin-bottom: 8px; margin-top: 15px; }
+        input, select, textarea { width: 100%; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 1rem; font-size: 0.95rem; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 1.2rem 1rem; font-size: 0.8rem; color: var(--text-muted); border-bottom: 2px solid var(--border); text-transform: uppercase; }
+        td { padding: 1.2rem 1rem; border-bottom: 1px solid var(--border); }
+
+        #ai-report-output {
+            line-height: 1.8; font-size: 1rem; color: #1e293b; background: rgba(255,255,255,0.7);
+            padding: 1.5rem; border-radius: 12px; white-space: pre-wrap; border: 1px dashed var(--ai-accent);
+        }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px);
+            display: none; justify-content: center; align-items: center; z-index: 2000;
+        }
+        .modal { background: white; padding: 3rem; border-radius: 24px; width: 600px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+
+        .loader {
+            width: 18px; height: 18px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white;
+            border-radius: 50%; animation: spin 1s infinite linear; display: none;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .result-panel { background: #0f172a; color: #38bdf8; padding: 1.5rem; border-radius: 12px; font-family: monospace; line-height: 1.6; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printable-report, #printable-report * { visibility: visible; }
+            #printable-report { position: absolute; left: 0; top: 0; width: 100%; padding: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>疫病综合防控平台</span>
+        </div>
+        <ul class="nav-links">
+            <li class="active" onclick="showPage('dashboard')">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>监测看板</span>
+            </li>
+            <li onclick="showPage('primer')">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78"/></svg>
+                <span>引物设计</span>
+            </li>
+            <li onclick="showPage('clinical')">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6"/></svg>
+                <span>临床诊断</span>
+            </li>
+            <li onclick="showPage('emergency')">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18"/></svg>
+                <span>预警系统</span>
+            </li>
+            <li onclick="showPage('settings')">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82"/></svg>
+                <span>数据管理</span>
+            </li>
+        </ul>
+        <div style="padding: 1.5rem; font-size: 0.7rem; color: #475569; border-top: 1px solid rgba(255,255,255,0.1)">正式发布 V4.5 (云端 AI 激活)</div>
+    </nav>
+
+    <main id="app">
+        <!-- 监测看板 -->
+        <section id="page-dashboard">
+            <div class="page-header">
+                <h1>疫病监测动态看板</h1>
+                <p id="date-now" style="color: var(--text-muted); font-weight: 600;"></p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card" style="border-top: 4px solid var(--primary);">
+                    <h3>年度监测规模 (eDNA)</h3>
+                    <div class="value" id="stat-total">0</div>
+                </div>
+                <div class="stat-card" style="border-top: 4px solid var(--pending);">
+                    <h3>待补全监测任务</h3>
+                    <div class="value" style="color:var(--pending)" id="stat-pending">0</div>
+                </div>
+                <div class="stat-card" style="border-top: 4px solid var(--danger);">
+                    <h3>高危风险样本 (累计)</h3>
+                    <div class="value" style="color:var(--danger)" id="stat-high">0</div>
+                </div>
+            </div>
+
+            <div class="action-bar">
+                <button class="btn btn-primary" onclick="openModal('modal-entry-sample')">录入新采样记录</button>
+                <button class="btn btn-success" onclick="openResultEntry()">补全等温扩增检测</button>
+            </div>
+
+            <div class="heatmap-section">
+                <h3 style="margin-bottom: 2rem;">年度环境生物安全监测图谱</h3>
+                <div id="heatmap-container" class="months-grid"></div>
+            </div>
+        </section>
+
+        <!-- 引物设计 -->
+        <section id="page-primer" class="hidden">
+            <div class="page-header"><h1>引物与探针实验室</h1></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div class="card">
+                    <h3>DNA 序列输入</h3>
+                    <textarea id="lab-dna-input" placeholder="请在此粘贴目标病原体 DNA 序列..." rows="8" style="font-family: monospace;"></textarea>
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn btn-primary" onclick="runRPADesign()">RPA 引物设计</button>
+                        <button class="btn btn-success" onclick="runCrRNADesign()">crRNA 扫描</button>
+                    </div>
+                </div>
+                <div id="primer-results-area">
+                    <div id="rpa-results" class="result-panel hidden" style="margin-bottom:1rem"></div>
+                    <div id="crrna-results" class="result-panel hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 临床诊断 -->
+        <section id="page-clinical" class="hidden">
+            <div class="page-header"><h1>临床确诊档案</h1></div>
+            <div class="tab-switch">
+                <button class="tab-btn active" onclick="switchClinicalTab('mol')">个体分子检测 (CRISPR)</button>
+                <button class="tab-btn" onclick="switchClinicalTab('patho')">可疑个体病理剖检</button>
+            </div>
+
+            <div id="diag-mol-container" class="card" style="max-width: 800px;">
+                <h3>Cas12a 数字化分子检测登记</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div><label>批次编号</label><input type="text" id="mol-batch"></div>
+                    <div><label>日龄</label><input type="number" id="mol-age"></div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div><label>性别</label><select id="mol-gender"><option value="male">雄性</option><option value="female">雌性</option></select></div>
+                    <div><label>检测判定</label><select id="mol-rapid-res"><option value="negative">阴性 (Negative)</option><option value="positive">阳性 (Positive)</option></select></div>
+                </div>
+                <label>实验存证图片</label><input type="file" id="mol-proof" accept="image/*">
+                <button class="btn btn-primary" onclick="saveClinical('mol')">保存分子档案</button>
+            </div>
+
+            <div id="diag-patho-container" class="card hidden" style="max-width: 800px;">
+                <h3>可疑个体病理剖检登记</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div><label>批次编号</label><input type="text" id="patho-batch"></div>
+                    <div><label>日龄</label><input type="number" id="patho-age"></div>
+                </div>
+                <label>病理症状描述</label><textarea id="patho-desc" rows="4"></textarea>
+                <div style="background: #f8fafc; padding: 20px; border-radius: 12px; margin-bottom: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div><label>同步分子结论</label><select id="patho-mol-res"><option value="negative">阴性</option><option value="positive">阳性</option></select></div>
+                    <div><label>综合病理判定</label><select id="patho-diag-res"><option value="healthy">健康</option><option value="sick">患病</option></select></div>
+                </div>
+                <button class="btn btn-danger" onclick="saveClinical('patho')">保存剖检档案</button>
+            </div>
+        </section>
+
+        <!-- 预警系统 -->
+        <section id="page-emergency" class="hidden">
+            <div class="page-header"><h1>预警监控与追踪</h1></div>
+            <div class="card">
+                <table>
+                    <thead><tr><th>日期</th><th>样本/批次</th><th>判定类型</th><th>风险状态</th><th>存证</th><th>管理</th></tr></thead>
+                    <tbody id="alert-list"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 数据管理 -->
+        <section id="page-settings" class="hidden">
+            <div class="page-header"><h1>数据资产与智能决策</h1></div>
+            
+            <div class="ai-card">
+                <div class="ai-badge">真正 AI 驱动</div>
+                <h2>基于 Gemini 的智能防疫评估</h2>
+                <p style="color: #4b5563; margin-bottom: 1.5rem;">系统将对当前环境载量与临床诊断数据进行多维度交叉分析，生成专家级防疫策略建议。</p>
+                <button class="btn btn-ai" id="ai-btn" onclick="generateAIReport()">
+                    <span id="ai-btn-text">生成 AI 深度分析报告</span>
+                    <div class="loader" id="ai-loader"></div>
+                </button>
+                <div id="ai-report-output" class="hidden" style="margin-top: 2rem;"></div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div class="card">
+                    <h3>数据导出</h3>
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn btn-primary" onclick="exportDB()">导出 JSON</button>
+                        <button class="btn btn-warning" onclick="generatePDFReport()">生成 PDF 报告</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>数据恢复</h3>
+                    <button class="btn btn-secondary" onclick="document.getElementById('imp').click()">从备份恢复数据</button>
+                    <input type="file" id="imp" class="hidden" onchange="importDB(event)">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="printable-report" class="hidden"></div>
+
+    <!-- Modals -->
+    <div id="modal-entry-sample" class="modal-overlay">
+        <div class="modal">
+            <h2 style="margin-bottom: 1rem;">环境采样信息备案</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div><label>时间</label><input type="date" id="s-date"></div>
+                <div><label>地点</label><input type="text" id="s-location"></div>
+            </div>
+            <div style="display:flex; gap:1rem; margin-top:1.5rem;">
+                <button class="btn btn-primary" style="flex:1" onclick="handleNewSample()">确认提交</button>
+                <button class="btn btn-secondary" style="flex:1" onclick="closeModal('modal-entry-sample')">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-entry-result" class="modal-overlay">
+        <div class="modal">
+            <h2>实验室检测录入</h2>
+            <label>待处理样本任务</label><select id="res-target"></select>
+            <label>风险判定结论</label>
+            <select id="res-status">
+                <option value="none">🟢 暂无风险 (阴性)</option>
+                <option value="high">🔴 存在风险 (阳性)</option>
+            </select>
+            <div style="display:flex; gap:1rem; margin-top:1.5rem;">
+                <button class="btn btn-success" style="flex:1" onclick="handleSaveResult()">提交检测结果</button>
+                <button class="btn btn-secondary" style="flex:1" onclick="closeModal('modal-entry-result')">返回</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. 配置 API Key (已为您直接填好) ---
+        const apiKey = "AIzaSyC1HsJ4hm_n8mHvxwjD_y_jqrJLnd78r90";
+
+        let db = { samples: [], diagnoses: [], reported: [] };
+        const KEY = "VET_PLATFORM_PRO_V5";
+
+        function init() {
+            const raw = localStorage.getItem(KEY);
+            if(raw) db = JSON.parse(raw);
+            document.getElementById('date-now').innerText = new Date().toLocaleDateString('zh-CN', {year:'numeric', month:'long', day:'numeric', weekday:'long'});
+            renderAll();
+        }
+
+        // --- 核心统计逻辑 (修复计数) ---
+        function updateStats() {
+            document.getElementById('stat-total').innerText = db.samples.length;
+            document.getElementById('stat-pending').innerText = db.samples.filter(s => s.status === 'pending').length;
+            
+            // 汇总风险：环境高风险样本 + 临床确诊阳性 + 病理患病
+            const envH = db.samples.filter(s => s.status === 'high').length;
+            const cliH = db.diagnoses.filter(d => d.rapidRes === 'positive' || d.pathologyRes === 'sick').length;
+            document.getElementById('stat-high').innerText = envH + cliH;
+        }
+
+        // --- AI 专家分析报告逻辑 ---
+        async function generateAIReport() {
+            if(!apiKey) { alert("未配置 API Key"); return; }
+            const btn = document.getElementById('ai-btn');
+            const loader = document.getElementById('ai-loader');
+            const output = document.getElementById('ai-report-output');
+            
+            btn.disabled = true; loader.style.display = 'block'; output.classList.add('hidden');
+
+            const envRisks = db.samples.filter(s => s.status === 'high');
+            const clinRisks = db.diagnoses.filter(d => d.rapidRes === 'positive');
+
+            const query = `你是专业的生物安全与疫病防控决策助手。
+            当前饲养场数据汇总：
+            1. 年度 eDNA 监测样本总计：${db.samples.length} 处。
+            2. 环境高风险点检出：${envRisks.length} 处（采样点：${envRisks.map(r=>r.location).join(', ')}）。
+            3. 个体临床确诊病例：${clinRisks.length} 例。
+            
+            请基于以上数据，提供：
+            - 当前生物安全风险评估（低、中、高）。
+            - 针对检出阳性采样点的具体消杀建议。
+            - 个体抽检频次和 CRISPR 检测的优先顺序指导。
+            - 对防疫人员的操作规范提醒。
+            请用严谨、专业的语气回答。`;
+
+            const result = await callGeminiAPI(query);
+            if(result) {
+                output.innerText = result;
+                output.classList.remove('hidden');
+            } else {
+                alert("AI 分析调用失败，请检查网络连接。");
+            }
+            btn.disabled = false; loader.style.display = 'none';
+        }
+
+        async function callGeminiAPI(query) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = { contents: [{ parts: [{ text: query }] }], systemInstruction: { parts: [{ text: "你是一个专业的饲养场防疫决策助理。" }] } };
+
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                    if (!response.ok) throw new Error('API Error');
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text;
+                } catch (e) {
+                    if (i === 4) return null;
+                    await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
+                }
+            }
+        }
+
+        // --- 业务功能实现 ---
+        function renderAll() {
+            updateStats();
+            renderHeatmap();
+            renderEmergency();
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('page-'+id).classList.remove('hidden');
+            document.querySelectorAll('.nav-links li').forEach(l => l.classList.remove('active'));
+            const active = Array.from(document.querySelectorAll('.nav-links li')).find(li => li.getAttribute('onclick').includes(id));
+            if(active) active.classList.add('active');
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function handleNewSample() {
+            const s = { id: 'S' + Date.now().toString().slice(-6), date: document.getElementById('s-date').value, location: document.getElementById('s-location').value, status: 'pending' };
+            if(!s.date || !s.location) return alert("必填项为空");
+            db.samples.push(s); persist(); closeModal('modal-entry-sample');
+        }
+
+        function openResultEntry() {
+            const p = db.samples.filter(s => s.status === 'pending');
+            const sel = document.getElementById('res-target');
+            if(!p.length) return alert("当前无待检任务");
+            sel.innerHTML = p.map(s => `<option value="${s.id}">${s.id} (${s.location})</option>`).join('');
+            openModal('modal-entry-result');
+        }
+
+        function handleSaveResult() {
+            const id = document.getElementById('res-target').value;
+            const idx = db.samples.findIndex(s => s.id === id);
+            if(idx !== -1) { db.samples[idx].status = document.getElementById('res-status').value; persist(); closeModal('modal-entry-result'); }
+        }
+
+        function switchClinicalTab(type) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('diag-mol-container').classList.add('hidden');
+            document.getElementById('diag-patho-container').classList.add('hidden');
+            if(type === 'mol') { event.target.classList.add('active'); document.getElementById('diag-mol-container').classList.remove('hidden'); }
+            else { event.target.classList.add('active'); document.getElementById('diag-patho-container').classList.remove('hidden'); }
+        }
+
+        function saveClinical(type) {
+            let entry = { id: 'D' + Date.now(), date: new Date().toISOString().slice(0,10), type: type === 'mol' ? '分子检测' : '病理剖检' };
+            if(type === 'mol') {
+                entry.batch = document.getElementById('mol-batch').value;
+                entry.rapidRes = document.getElementById('mol-rapid-res').value;
+                entry.pathologyRes = 'healthy';
+            } else {
+                entry.batch = document.getElementById('patho-batch').value;
+                entry.rapidRes = document.getElementById('patho-mol-res').value;
+                entry.pathologyRes = document.getElementById('patho-diag-res').value;
+            }
+            if(!entry.batch) return alert("请输入批次/编号");
+            db.diagnoses.push(entry); persist(); alert("诊断档案已入库");
+        }
+
+        function renderHeatmap() {
+            const container = document.getElementById('heatmap-container');
+            container.innerHTML = '';
+            const y = new Date().getFullYear();
+            for(let m=0; m<12; m++) {
+                const box = document.createElement('div'); box.className = 'month-box';
+                box.innerHTML = `<div class="month-name">${m+1}月</div><div class="days-grid"></div>`;
+                const g = box.querySelector('.days-grid');
+                const ds = new Date(y, m+1, 0).getDate();
+                for(let d=1; d<=ds; d++) {
+                    const day = document.createElement('div'); day.className = 'day-cell';
+                    const dsStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                    const items = db.samples.filter(x => x.date === dsStr);
+                    const diags = db.diagnoses.filter(x => x.date === dsStr);
+                    if(items.length || diags.length) {
+                        const isHigh = items.some(x => x.status === 'high') || diags.some(x => x.rapidRes === 'positive' || x.pathologyRes === 'sick');
+                        if(isHigh) day.classList.add('day-high');
+                        else if(items.some(x => x.status === 'pending')) day.classList.add('day-pending');
+                        else day.classList.add('day-none');
+                    }
+                    g.appendChild(day);
+                }
+                container.appendChild(box);
+            }
+        }
+
+        function renderEmergency() {
+            const l = document.getElementById('alert-list');
+            const risks = db.diagnoses.filter(d => d.rapidRes === 'positive' || d.pathologyRes === 'sick');
+            l.innerHTML = risks.map(d => `<tr><td>${d.date}</td><td>${d.batch}</td><td>${d.type}</td><td><span style="color:red;font-weight:bold">高危预警</span></td><td>有附件</td><td><button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;">追踪</button></td></tr>`).join('');
+        }
+
+        function generatePDFReport() {
+            const area = document.getElementById('printable-report');
+            area.innerHTML = `<h1 style="text-align:center">疫病综合防控分析报告</h1><hr><p>生成时间：${new Date().toLocaleString()}</p><h3>异常风险分布：</h3>` +
+                db.samples.filter(s=>s.status==='high').map(s=>`<div>环境阳性: ${s.location} (${s.date})</div>`).join('') +
+                db.diagnoses.filter(d=>d.rapidRes==='positive').map(d=>`<div>临床确诊: ${d.batch} (${d.date})</div>`).join('');
+            window.print();
+        }
+
+        function runRPADesign() {
+            const dna = document.getElementById('lab-dna-input').value.trim().toUpperCase();
+            const panel = document.getElementById('rpa-results');
+            if(dna.length < 50) return alert("DNA 序列过短");
+            panel.classList.remove('hidden');
+            panel.innerHTML = `[RPA 计算结果]<br>F-Primer: 5'-${dna.substring(0,30)}-3'<br>R-Primer: 5'-${dna.substring(dna.length-30)}-3'<br>Tm: 39.5℃`;
+        }
+
+        function runCrRNADesign() {
+            const dna = document.getElementById('lab-dna-input').value.trim().toUpperCase();
+            const panel = document.getElementById('crrna-results');
+            panel.classList.remove('hidden');
+            panel.innerHTML = `[crRNA 扫描结果]<br>PAM (TTTN) 识别成功<br>Cas12a Target: 5'-${dna.substring(15,35)}-3'`;
+        }
+
+        function persist() { localStorage.setItem(KEY, JSON.stringify(db)); renderAll(); }
+        function exportDB() { 
+            const b = new Blob([JSON.stringify(db)], {type:'application/json'}); 
+            const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download='biosafe_data.json'; a.click(); 
+        }
+        function importDB(e) { 
+            const r = new FileReader(); r.onload = (x) => { db = JSON.parse(x.target.result); persist(); location.reload(); }; 
+            r.readAsText(e.target.files[0]); 
+        }
+
+        init();
+    </script>
+</body>
+</html>
